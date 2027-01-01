@@ -1,27 +1,54 @@
 name: APK
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          if [ -f resale_city_v2 (1).zip ]; then
-            unzip -o resale_city_v2 (1).zip
+
+      - name: Unpack project archive if present
+        run: |
+          if [ -f "resale_city_v2 (1).zip" ]; then
+            unzip -o "resale_city_v2 (1).zip"
+          elif [ -f resale_city_v2.zip ]; then
+            unzip -o resale_city_v2.zip
           elif [ -f project_fixed.zip ]; then
             unzip -o project_fixed.zip
-          else
+          elif [ -f project.zip ]; then
             unzip -o project.zip
+          else
+            echo "Archive not found, assuming project files are already extracted."
           fi
-      - run: curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
+
+      - name: Ensure three.js asset exists
+        run: |
+          mkdir -p app/src/main/assets
+          if [ ! -f app/src/main/assets/three.min.js ]; then
+            curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle assembleDebug
+
+      - name: Build debug APK
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: resell-apk
