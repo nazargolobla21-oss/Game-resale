@@ -6,7 +6,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          if [ -f project_fixed.zip ]; then
+          if [ -f resale_city_v2.zip ]; then
+            unzip -o resale_city_v2.zip
+          elif [ -f project_fixed.zip ]; then
             unzip -o project_fixed.zip
           else
             unzip -o project.zip
